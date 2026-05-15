@@ -1,0 +1,498 @@
+version: 1
+model_name: retail_sales_semantic_model
+source_schema: retail_dw
+primary_fact: fact_sales_line
+default_time_dimension: dim_date.full_date
+
+# ============================================================
+# DIMENSIONS — Tables that describe the facts
+# ============================================================
+
+dimensions:
+
+  date:
+    table: dim_date
+    key: date_key
+    fields:
+      - full_date
+      - day_name
+      - day_of_week
+      - day_of_month
+      - week_of_year
+      - month_number
+      - month_name
+      - quarter_number
+      - year_number
+      - is_weekend
+      - fiscal_year
+      - fiscal_quarter
+    synonyms:
+      - date
+      - day
+      - din
+      - month
+      - mahina
+      - quarter
+      - year
+      - saal
+      - week
+      - hafte
+
+  product:
+    table: dim_product
+    key: product_key
+    fields:
+      - product_code
+      - product_name
+      - category_name
+      - subcategory_name
+      - brand_name
+      - supplier_name
+      - unit_size
+      - color
+      - standard_cost
+      - list_price
+      - launch_date
+      - is_active
+    synonyms:
+      - product
+      - item
+      - cheez
+      - brand
+      - category
+      - subcategory
+      - sku
+      - product code
+
+  store:
+    table: dim_store
+    key: store_key
+    fields:
+      - store_code
+      - store_name
+      - store_type
+      - city
+      - region
+      - country
+      - opening_date
+      - manager_name
+      - floor_area_sqft
+    synonyms:
+      - store
+      - branch
+      - dukaan
+      - location
+      - outlet
+      - shop
+      - city
+      - shehar
+      - region
+      - علاقہ
+
+  customer:
+    table: dim_customer
+    key: customer_key
+    fields:
+      - customer_code
+      - full_name
+      - gender
+      - age_band
+      - city
+      - region
+      - loyalty_tier
+      - registration_date
+    restricted_fields:
+      - email_hash
+      - phone_hash
+    synonyms:
+      - customer
+      - buyer
+      - gahak
+      - client
+      - shopper
+      - member
+
+  promotion:
+    table: dim_promotion
+    key: promotion_key
+    fields:
+      - promotion_code
+      - promotion_name
+      - promotion_type
+      - channel
+      - discount_percent
+      - start_date
+      - end_date
+    synonyms:
+      - promotion
+      - promo
+      - discount
+      - offer
+      - campaign
+      - deal
+      - sale
+
+  payment_method:
+    table: dim_payment_method
+    key: payment_method_key
+    fields:
+      - payment_method_code
+      - payment_method_name
+      - payment_provider
+      - is_digital
+    synonyms:
+      - payment
+      - payment method
+      - how paid
+      - cash
+      - card
+      - wallet
+      - digital payment
+
+# ============================================================
+# METRICS — Business calculations
+# ============================================================
+
+metrics:
+
+  gross_sales:
+    expression: "SUM(f.gross_sales_amount)"
+    format: currency
+    description: Total sales before any discounts
+    synonyms:
+      - gross sales
+      - gross revenue
+      - total sales
+      - kul bikri
+      - total revenue
+
+  net_sales:
+    expression: "SUM(f.net_sales_amount)"
+    format: currency
+    description: Total sales after discounts
+    synonyms:
+      - net sales
+      - revenue
+      - net revenue
+      - asli kamai
+      - income
+      - sales
+
+  total_discount:
+    expression: "SUM(f.discount_amount)"
+    format: currency
+    description: Total discount given
+    synonyms:
+      - discount
+      - discount amount
+      - total discount
+      - chhoot
+
+  total_cost:
+    expression: "SUM(f.cost_amount)"
+    format: currency
+    description: Total cost of goods sold
+    synonyms:
+      - cost
+      - total cost
+      - cogs
+      - lagat
+
+  profit:
+    expression: "SUM(f.profit_amount)"
+    format: currency
+    description: Total profit earned
+    synonyms:
+      - profit
+      - munafa
+      - margin
+      - earnings
+      - net profit
+
+  profit_margin_pct:
+    expression: "ROUND(SUM(f.profit_amount) / NULLIF(SUM(f.net_sales_amount), 0) * 100, 2)"
+    format: percentage
+    description: Profit as percentage of net sales
+    synonyms:
+      - profit margin
+      - margin percent
+      - munafa percentage
+      - profitability
+      - margin %
+
+  units_sold:
+    expression: "SUM(f.quantity_sold)"
+    format: number
+    description: Total units/items sold
+    synonyms:
+      - units sold
+      - quantity
+      - volume
+      - items sold
+      - kitni biki
+      - pieces
+
+  order_count:
+    expression: "COUNT(DISTINCT f.order_id)"
+    format: number
+    description: Total number of unique orders
+    synonyms:
+      - orders
+      - number of orders
+      - order count
+      - kitne order
+      - transactions
+
+  average_order_value:
+    expression: "ROUND(SUM(f.net_sales_amount) / NULLIF(COUNT(DISTINCT f.order_id), 0), 2)"
+    format: currency
+    description: Average value per order
+    synonyms:
+      - AOV
+      - average order value
+      - basket value
+      - average basket
+      - average order
+
+  average_selling_price:
+    expression: "ROUND(SUM(f.net_sales_amount) / NULLIF(SUM(f.quantity_sold), 0), 2)"
+    format: currency
+    description: Average price per unit sold
+    synonyms:
+      - ASP
+      - average price
+      - average selling price
+      - price per unit
+
+  tax_collected:
+    expression: "SUM(f.tax_amount)"
+    format: currency
+    description: Total tax collected
+    synonyms:
+      - tax
+      - tax amount
+      - total tax
+
+  return_count:
+    expression: "COUNT(r.return_id)"
+    source_table: fact_returns
+    format: number
+    description: Total number of returns
+    synonyms:
+      - returns
+      - return count
+      - returned orders
+      - wapas
+
+  refund_amount:
+    expression: "SUM(r.refund_amount)"
+    source_table: fact_returns
+    format: currency
+    description: Total refund amount
+    synonyms:
+      - refund
+      - refund amount
+      - total refunds
+
+  return_rate_pct:
+    expression: "ROUND(SUM(r.returned_quantity)::numeric / NULLIF(SUM(f.quantity_sold), 0) * 100, 2)"
+    source_table: fact_returns
+    format: percentage
+    description: >
+      Returned units as a share of sold units at the chosen grain. Requires joining
+      fact_returns (r) to fact_sales_line (f) on compatible keys (e.g. product + date + store)
+      or aggregating both facts to the same dimension before applying this ratio.
+    synonyms:
+      - return rate
+      - return rate percent
+      - refund rate
+
+  stockout_rate_pct:
+    expression: "ROUND(SUM(CASE WHEN i.stockout_flag THEN 1 ELSE 0 END)::numeric / NULLIF(COUNT(*), 0) * 100, 2)"
+    source_table: fact_inventory_daily_snapshot
+    format: percentage
+    description: >
+      Share of inventory snapshot rows where stockout_flag is true (warehouse availability KPI).
+      Use fact_inventory_daily_snapshot (i) with dim_date, dim_product, dim_store as needed.
+    synonyms:
+      - stockout rate
+      - stockout percentage
+      - availability rate
+
+# ============================================================
+# TIME GRAINS — calendar semantics for analytics
+# ============================================================
+
+time_grains:
+  day: dim_date.full_date
+  week: dim_date.week_of_year
+  month: dim_date.month_name
+  quarter: dim_date.quarter_number
+  year: dim_date.year_number
+  fiscal_year: dim_date.fiscal_year
+  fiscal_quarter: dim_date.fiscal_quarter
+
+# ============================================================
+# JOINS — How tables are connected
+# ============================================================
+
+allowed_joins:
+  fact_sales_line:
+    dim_date:
+      condition: "f.date_key = d.date_key"
+      alias: d
+    dim_product:
+      condition: "f.product_key = p.product_key"
+      alias: p
+    dim_store:
+      condition: "f.store_key = s.store_key"
+      alias: s
+    dim_customer:
+      condition: "f.customer_key = c.customer_key"
+      alias: c
+    dim_promotion:
+      condition: "f.promotion_key = pr.promotion_key"
+      join_type: LEFT
+      alias: pr
+    dim_payment_method:
+      condition: "f.payment_method_key = pm.payment_method_key"
+      alias: pm
+
+  fact_returns:
+    dim_date:
+      condition: "r.date_key = d.date_key"
+      alias: d
+    dim_product:
+      condition: "r.product_key = p.product_key"
+      alias: p
+    dim_store:
+      condition: "r.store_key = s.store_key"
+      alias: s
+    dim_customer:
+      condition: "r.customer_key = c.customer_key"
+      alias: c
+    fact_sales_line:
+      condition: "r.original_sales_line_id = f.sales_line_id"
+      alias: f
+      join_type: LEFT
+
+  fact_inventory_daily_snapshot:
+    dim_date:
+      condition: "i.date_key = d.date_key"
+      alias: d
+    dim_product:
+      condition: "i.product_key = p.product_key"
+      alias: p
+    dim_store:
+      condition: "i.store_key = s.store_key"
+      alias: s
+
+# ============================================================
+# SAFETY RULES — What the AI can and cannot do
+# ============================================================
+
+safety:
+  allowed_sql_roots:
+    - SELECT
+    - WITH
+  forbidden_keywords:
+    - INSERT
+    - UPDATE
+    - DELETE
+    - DROP
+    - ALTER
+    - TRUNCATE
+    - CREATE
+    - COPY
+    - GRANT
+    - REVOKE
+    - EXEC
+    - EXECUTE
+    - VACUUM
+    - ANALYZE
+    - CALL
+  restricted_fields:
+    - email_hash
+    - phone_hash
+  default_limit: 100
+  max_limit: 1000
+  query_timeout_seconds: 240
+  max_joins: 4
+  require_date_filter_for_detail_queries: true
+
+# ============================================================
+# BUSINESS CONTEXT — Additional knowledge for the AI
+# ============================================================
+
+business_context:
+  company: "Retail Demo Company - Pakistan"
+  currency: "PKR"
+  fiscal_year_start_month: 7
+  regions:
+    - Punjab
+    - Sindh
+    - Capital
+    - KPK
+    - Balochistan
+  store_cities:
+    - Lahore
+    - Karachi
+    - Islamabad
+    - Peshawar
+    - Quetta
+    - Faisalabad
+    - Multan
+    - Hyderabad
+    - Rawalpindi
+    - Sialkot
+  product_categories:
+    - Electronics
+    - Home & Kitchen
+    - Fashion
+    - Health & Beauty
+    - Sports & Outdoors
+    - Books & Stationery
+    - Toys & Games
+    - Automotive
+    - Grocery
+    - Office & Industrial
+  loyalty_tiers:
+    - Bronze
+    - Silver
+    - Gold
+    - Platinum
+  payment_methods:
+    - Cash
+    - Debit/Credit Card
+    - Mobile Wallet
+    - Bank Transfer
+    - Buy Now Pay Later
+
+# ============================================================
+# COMMON QUESTIONS — Example queries for the AI
+# ============================================================
+
+example_questions:
+  - question: "What is total net sales this year?"
+    sql_hint: "SUM(net_sales_amount) WHERE year_number = EXTRACT(YEAR FROM CURRENT_DATE)"
+
+  - question: "Which store has highest revenue?"
+    sql_hint: "SUM(net_sales_amount) GROUP BY store_name ORDER BY DESC LIMIT 1"
+
+  - question: "Top 10 products by profit?"
+    sql_hint: "SUM(profit_amount) GROUP BY product_name ORDER BY DESC LIMIT 10"
+
+  - question: "Which category sells the most units?"
+    sql_hint: "SUM(quantity_sold) GROUP BY category_name ORDER BY DESC"
+
+  - question: "What is the average order value by region?"
+    sql_hint: "AVG order value GROUP BY region"
+
+  - question: "Monthly sales trend for 2024?"
+    sql_hint: "SUM(net_sales_amount) GROUP BY month_name, month_number WHERE year = 2024"
+
+  - question: "Which loyalty tier customers spend the most?"
+    sql_hint: "SUM(net_sales_amount) GROUP BY loyalty_tier ORDER BY DESC"
+
+  - question: "What percentage of orders used mobile wallet?"
+    sql_hint: "COUNT where payment = wallet / total COUNT * 100"

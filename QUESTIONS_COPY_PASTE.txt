@@ -1,0 +1,75 @@
+20 COMPREHENSIVE ENGLISH QUESTIONS FOR QUERY PLANNER TESTING
+================================================================
+
+COPY AND PASTE THESE QUESTIONS ONE BY ONE INTO THE FRONTEND
+
+---
+
+Q1. What is the total net sales for the entire company?
+
+Q2. How much total profit did we make last month?
+
+Q3. What is the total refund amount across all returns?
+
+Q4. Which 5 stores have the highest net sales this month?
+
+Q5. Show me the top 10 product categories by profit margin percentage.
+
+Q6. What are the bottom 3 regions by revenue last year?
+
+Q7. Which 8 customers spent the most last month?
+
+Q8. Show the top 15 stores by order count this month.
+
+Q9. Show net sales by month for the entire year.
+
+Q10. What was profit by month for the last 12 months?
+
+Q11. Display the monthly revenue trend and calculate profit change month over month.
+
+Q12. Compare net sales, profit, and return count for the top 10 product categories.
+
+Q13. Show gross sales, net sales, total discount, and profit by store.
+
+Q14. Compare average order value and average selling price by region.
+
+Q15. Show units sold, order count, and profit margin by category.
+
+Q16. Which 7 categories generated the highest profit in the previous month?
+
+Q17. Compare net sales and profit for the top 12 stores in the current month.
+
+Q18. Show the top 20 customers by spending in the last calendar month.
+
+Q19. Show total cost and tax collected by store for the entire period.
+
+Q20. Compare all sales metrics (gross sales, net sales, discount, profit) and return metrics for the top 5 regions.
+
+================================================================
+
+EXPECTED RESULTS CHART:
+
+Q#  | Group_By | Limit | Metrics Count | Time Filter | Difficulty
+----|----------|-------|---------------|-------------|------------
+ 1  | None     | 1000  | 1             | None        | Easy
+ 2  | None     | 1000  | 1             | Last Month  | Easy
+ 3  | None     | 1000  | 1             | None        | Easy
+ 4  | Store    | 5     | 1             | This Month  | Easy
+ 5  | Category | 10    | 1             | None        | Medium
+ 6  | Region   | 3     | 1             | Last Year   | Medium
+ 7  | Customer | 8     | 1             | Last Month  | Medium
+ 8  | Store    | 15    | 1             | This Month  | Medium
+ 9  | Month    | 1000  | 1             | Last Year   | Medium
+10  | Month    | 1000  | 1             | Last Year   | Medium
+11  | Month    | 1000  | 3             | None        | Hard
+12  | Category | 10    | 3             | None        | Hard
+13  | Store    | 1000  | 4             | None        | Hard
+14  | Region   | 1000  | 2             | None        | Hard
+15  | Category | 1000  | 3             | None        | Hard
+16  | Category | 7     | 1             | Last Month  | Hard
+17  | Store    | 12    | 2             | This Month  | Hard
+18  | Customer | 20    | 1             | Last Month  | Hard
+19  | Store    | 1000  | 2             | None        | Hard
+20  | Region   | 5     | 6             | None        | Expert
+
+================================================================
